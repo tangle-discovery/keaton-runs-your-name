@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Write a name. Buster Keaton will run it.</title>
+<meta name="description" content="Buster Keaton, filmed in 1927, runs along your handwriting and dives off the end.">
+<meta property="og:title" content="Write a name. Buster Keaton will run it.">
+<meta property="og:description" content="Buster Keaton, filmed in 1927, runs along your handwriting and dives off the end.">
+<meta name="theme-color" content="#e2361f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2361f'/%3E%3Cpath d='M3 22c6-16 10-16 11-4s6 6 15-8' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--card:#e2361f;--ink:#fff}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--card);overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{color:var(--ink);font:500 19px/1.25 "Futura","Futura PT","Jost","Century Gothic","URW Gothic","Avenir Next",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline:0}
+#say,#sent,#acts,#foot{position:fixed;transition:opacity .3s}
+#say,#sent{left:calc(28px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));font-size:28px;letter-spacing:-.01em;line-height:1.15;pointer-events:none}
+#foot{right:calc(20px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:2px;align-items:center}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;border-radius:0}
+#type{pointer-events:auto;min-height:0;min-width:0;padding:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px;letter-spacing:inherit;position:relative}#type:after{content:'';position:absolute;inset:-14px -10px -6px}
+#key{position:fixed;left:0;top:0;width:1px;height:20px;font-size:16px;opacity:0;border:0;padding:0;background:none;color:transparent;caret-color:transparent;pointer-events:none}
+#note{position:fixed;left:calc(28px + env(safe-area-inset-left));bottom:calc(92px + env(safe-area-inset-bottom));font-size:20px;opacity:0;transition:opacity .2s;pointer-events:none}#note.on{opacity:1}
+
+#acts{left:calc(28px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));display:flex;gap:12px}
+#acts button{font-size:21px;line-height:1;padding:0 24px;min-height:54px}
+#acts .a{background:var(--ink);color:var(--card)}
+#acts .b{box-shadow:inset 0 0 0 2px var(--ink);background:var(--card)}
+#src{font-size:17px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;padding:0 8px}
+#snd{display:none;padding:10px}.heard #snd{display:block}#snd svg{display:block;width:24px;height:24px}#snd.off .w,#snd:not(.off) .x{opacity:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+body:not([data-s=open]) #say,body:not([data-s=sent]) #sent,[data-s=open] #acts,[data-s=busy] #acts,[data-s=sent] #acts{opacity:0;pointer-events:none;visibility:hidden}
+#acts button{display:none}[data-s=write] #done,[data-s=write] #undo,[data-s=done] #send,[data-s=done] #new,[data-s=got] #mine,[data-s=got] #send{display:block}[data-s=got] #send{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+#info{position:fixed;right:20px;bottom:calc(76px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;background:rgba(255,255,255,.98);color:#141210;padding:22px 24px;font-size:17px;line-height:1.42;-webkit-user-select:text;user-select:text}
+#info[hidden]{display:none}#info p+p{margin-top:.7em}#info a{color:inherit;text-underline-offset:3px}#info a:focus-visible{outline-color:#141210}
+#sorry{display:none;position:fixed;inset:auto 28px 110px;font-size:22px}.nogl #sorry{display:block}
+@media(max-width:640px),(max-height:480px){#say,#sent{left:18px;bottom:calc(18px + env(safe-area-inset-bottom));font-size:22px;max-width:72vw}#foot{right:8px;bottom:calc(10px + env(safe-area-inset-bottom))}#acts{left:16px;bottom:calc(16px + env(safe-area-inset-bottom));gap:8px}#acts button{padding:0 18px;font-size:19px;min-height:50px}#info{right:16px}}
+@media(max-width:360px){#say,#sent{font-size:19px}#acts{gap:6px;left:12px}#acts button{padding:0 12px;font-size:17px}#foot{right:4px}}
+</style></head>
+<body data-s="open">
+<canvas id="c" tabindex="0" role="img" aria-label="A red page. Film of Buster Keaton runs along handwriting. Draw a name with a finger, pen or mouse, or type one."></canvas>
+<p id="say">Write <button id="type">or type</button> a name.<br>Buster Keaton will run it.</p>
+<p id="sent">Somebody sent you this.<br>Buster Keaton is running it.</p>
+<p id="note" role="status"></p>
+<input id="key" aria-label="Type a name" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" tabindex="-1">
+<p id="sorry">This needs WebGL 2, which this browser has switched off.</p>
+<div id="acts"><button id="done" class="a">Done</button><button id="undo" class="b">Undo</button><button id="mine" class="a">Write a name</button><button id="send" class="a">Send</button><button id="new" class="b">New name</button></div>
+<div id="foot"><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor" stroke="none"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9.5l5 5m0-5l-5 5"/></svg></button><button id="src" aria-label="The film, 1927" aria-expanded="false">1927</button></div>
+<div id="info" hidden>
+<p>The film is <a href="https://archive.org/details/BusterKeatonCollege1927" rel="noopener">College</a> (1927), starring Buster Keaton and released by United Artists. James W. Horne is the credited director, though <a href="https://www.silentera.com/PSFL/data/C/College1927.html" rel="noopener">Silent Era</a> says Keaton directed most of it.</p>
+<p>It was published before 1931, so it is in the <a href="https://guides.library.cornell.edu/copyright/publicdomain" rel="noopener">public domain in the United States</a>.</p>
+<p>The frames are trimmed, moved, tilted, sized and re-timed. Nothing in them is redrawn.</p>
+<p>Typed letters come from the <a href="https://en.wikipedia.org/wiki/Hershey_fonts" rel="noopener">Hershey fonts</a>, or are traced from the fonts on your device. The piano is made in your browser.</p>
+</div>
+<script>window.META=/*META*/;window.SCRIPT=/*SCRIPT*/;window.SHEETS=[];</script>
+<script>
+/*COURSE*/
+/*APP*/
+</script>
+/*DATA*/
+</body></html>
